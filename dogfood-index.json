@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "prepared_at": "2026-12-12T21:39:34Z",
+  "line": {
+    "repo": "nsiccha/Ratios.jl",
+    "ref": "dogfood",
+    "sha": "02982a0d702e912744f8222432479344c2cfc6f6"
+  },
+  "upstream": {
+    "repo": "timholy/Ratios.jl",
+    "ref": "master",
+    "sha": "f5a7649bf3931088e72673ca8f6f43068b178e6e"
+  },
+  "problems": [
+    {
+      "id": "fixedpoint-09",
+      "title": "Ratios with FixedPointNumbers 0.9",
+      "summary": "The compatibility range in Ratios 0.4.5 prevents resolving FixedPointNumbers 0.9 alongside this package.",
+      "role": "fix",
+      "upstream_refs": [],
+      "draft": {
+        "title": "Allow FixedPointNumbers 0.9",
+        "body": "FixedPointNumbers 0.9.0 was registered in General on 2 June 2026; the current release is 0.9.4. Ratios 0.4.5 declares\n\n```toml\n[compat]\nFixedPointNumbers = \"0.5, 0.6, 0.7, 0.8\"\n```\n\nFixedPointNumbers is a weak dependency of Ratios, but the bound still applies whenever both are in one environment, so such an environment is held at FixedPointNumbers 0.8.\n\n### Request\n\nWiden the bound to `FixedPointNumbers = \"0.5, 0.6, 0.7, 0.8, 0.9\"` and tag a release.\n\n### What was checked\n\n- Ratios uses FixedPointNumbers only in `ext/RatiosFixedPointNumbersExt.jl`, which converts `FixedPoint` values to `SimpleRatio` through `reinterpret` and `rawone`.\n- With only the compat bound changed ([commit](https://github.com/nsiccha/Ratios.jl/commit/02982a0d702e912744f8222432479344c2cfc6f6)), Ratios 0.4.5 precompiles with `Pkg.precompile(strict = true)` and loads with FixedPointNumbers 0.9.3 on Julia 1.10.12, Linux x86_64.\n- Not checked: the package's own test suite with FixedPointNumbers 0.9. CI on a pull request would settle that.\n\nThe one-line change is the commit linked above, if a pull request is welcome.\n",
+        "prepared_at": "2026-12-12T21:13:22Z"
+      },
+      "fix": {
+        "originals": [
+          "02982a0d702e912744f8222432479344c2cfc6f6"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "02982a0d702e912744f8222432479344c2cfc6f6",
+          "tests": [
+            "Pkg.precompile with strict=true",
+            "Load Ratios",
+            "Compare package tree with Manifest"
+          ],
+          "result": "passed",
+          "detail": "Ratios 0.4.5 loaded from the exact pinned tree on Linux x86_64. This check allows cache reuse. Tested with a patched Julia 1.10.12 build.",
+          "julia": "1.10.12"
+        }
+      ]
+    }
+  ]
+}
